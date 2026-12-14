@@ -34,7 +34,7 @@
   /* ================= SINH VIÊN ================= */
 
   function initStudent(user) {
-    var lessons = API.where("lessons", function (l) { return l.status === "published"; });
+    var lessons = A.orderedLessons(API.where("lessons", function (l) { return l.status === "published"; }));
     var done = (API.find("users", user.id) || {}).completedLessons || [];
     var journals = API.where("cropJournals", function (j) { return j.userId === user.id; });
     var mySubs = API.where("submissions", function (s) { return s.userId === user.id; });

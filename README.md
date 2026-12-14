@@ -257,6 +257,8 @@ Toàn bộ 5 giáo trình đã được biên soạn thành 28 bài giảng mớ
 | Cà phê tái canh | `l21`–`l26` | Kỹ thuật tái canh cây cà phê |
 | Nông nghiệp hữu cơ | `l27`–`l34` | Giáo trình Nông nghiệp hữu cơ |
 
+- Cách sắp xếp mục lục: 28 bài giáo trình được đánh số lại 1–28 (`order` 1–28, `relation: "textbook"`, `sourceId` theo bảng trên) và xếp trước theo từng giáo trình; bài cũ liên quan cùng cây trồng/chủ đề (`l1`, `l2` → Lúa; `l3` → Cà chua; `l5` → Ngô; `l6` → Hữu cơ) gắn `relation: "related"` và nằm ngay sau giáo trình đó; bài ngoài giáo trình (`l4`) gắn `relation: "outside"` và vào mục **Khác**. Logic nhóm nằm ở `js/main.js` (`Agri.groupLessons`, `Agri.orderedLessons`).
+
 - Dữ liệu sinh tự động: `js/data/curriculum.generated.json`; bản sao lưu trước khi gộp: `js/data/seed.backup.js`.
 - Mọi số liệu kỹ thuật, trang nguồn, nội dung thiếu và cờ `can_bo_sung` được liệt kê trong [BAO-CAO.md](BAO-CAO.md).
 - Nội dung bài giảng mới là văn bản thuần; `js/modules/lesson.js` tự chuyển thành đoạn văn an toàn và ưu tiên bài tập gắn `lessonId`.
@@ -309,6 +311,7 @@ Toàn bộ 5 giáo trình đã được biên soạn thành 28 bài giảng mớ
 
 **Học liệu giáo trình**
 - [ ] Trang bài giảng hiển thị đủ 28 bài mới, tiêu đề mục in đậm, xuống dòng đúng.
+- [ ] Mục lục bài giảng chia 5 nhóm giáo trình (bài 1–28), mục **Liên quan** nằm sau mỗi giáo trình, mục **Khác** ở cuối; nhãn bài hiển thị “Bài N/28 · Giáo trình …”.
 - [ ] Mỗi bài mới có 1 bài tập liên quan đúng `lessonId`; bài cũ vẫn hiển thị bài tập theo cây trồng.
 - [ ] Mở `js/data/curriculum.generated.json` thấy đủ nguồn, trang, cờ `can_bo_sung`.
 - [ ] Xóa `localStorage` hoặc gọi `AgriAPI.reset()` rồi tải lại: bản ghi mới xuất hiện, bản ghi cũ giữ nguyên.

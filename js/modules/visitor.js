@@ -35,7 +35,7 @@
   /* ---------- Giới thiệu khóa học ---------- */
 
   function initOverview() {
-    var lessons = API.where("lessons", function (l) { return l.status === "published"; });
+    var lessons = A.orderedLessons(API.where("lessons", function (l) { return l.status === "published"; }));
     var crops = API.list("crops");
     var pests = API.where("pests", function (p) { return p.status === "approved"; });
     var exercises = API.where("exercises", function (e) { return e.status === "published"; });
@@ -49,9 +49,11 @@
     var preview = A.$("#overview-lessons");
     if (preview) {
       preview.innerHTML = lessons.slice(0, 4).map(function (lesson) {
+        var sub = (lesson.lessonNumber ? "Bài " + lesson.lessonNumber + " · " : "") +
+          lesson.topic + " · " + lesson.durationMin + " phút";
         return '<li class="list-row"><span class="ico" aria-hidden="true">▤</span>' +
           '<span class="grow"><strong>' + A.esc(lesson.title) + "</strong><span>" +
-          A.esc(lesson.topic) + " · " + lesson.durationMin + " phút</span></span>" +
+          A.esc(sub) + "</span></span>" +
           '<span class="badge badge--success">Công khai</span></li>';
       }).join("");
     }

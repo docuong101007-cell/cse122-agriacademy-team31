@@ -17,8 +17,7 @@
   });
 
   function published() {
-    return API.where("lessons", function (l) { return l.status === "published"; })
-      .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+    return A.orderedLessons(API.where("lessons", function (l) { return l.status === "published"; }));
   }
 
   function init() {
@@ -54,15 +53,39 @@
     }).join("");
   }
 
+  function tocItem(lesson, done) {
+    var active = lesson.id === state.lessonId;
+    var mark;
+    if (lesson.lessonNumber) {
+      mark = '<span class="toc-num">' + lesson.lessonNumber + "</span>";
+    } else {
+      var related = lesson.relation === "related";
+      mark = '<span class="toc-num ' + (related ? "toc-num--related" : "toc-num--other") + '" aria-hidden="true">' +
+        (related ? "↳" : "•") + "</span>";
+    }
+    return '<a href="?lesson=' + lesson.id + '" data-lesson="' + lesson.id + '"' + (active ? ' class="is-active"' : "") + ">" +
+      mark + "<span>" + A.esc(lesson.title) + "</span>" +
+      (done.indexOf(lesson.id) >= 0 ? '<span class="state-mini">✓</span>' : "") + "</a>";
+  }
+
   function renderList() {
     var done = completedIds();
     var host = A.$("#lesson-list");
-    host.innerHTML = published().map(function (lesson) {
-      var active = lesson.id === state.lessonId;
-      return '<a href="?lesson=' + lesson.id + '" data-lesson="' + lesson.id + '"' + (active ? ' class="is-active"' : "") + ">" +
-        '<span class="ico" aria-hidden="true">▤</span><span>' + A.esc(lesson.title) + "</span>" +
-        (done.indexOf(lesson.id) >= 0 ? '<span class="state-mini">✓</span>' : "") + "</a>";
+    var grouped = A.groupLessons(published());
+    var html = grouped.groups.map(function (g) {
+      return '<div class="toc-group"><span class="toc-group__label">' + A.esc(g.label) + " · " + g.lessons.length + " bài</span>" +
+        '<span class="toc-group__title">' + A.esc(g.title) + "</span></div>" +
+        g.lessons.map(function (l) { return tocItem(l, done); }).join("") +
+        (g.related.length
+          ? '<div class="toc-subhead">Liên quan</div>' + g.related.map(function (l) { return tocItem(l, done); }).join("")
+          : "");
     }).join("");
+    if (grouped.other.lessons.length) {
+      html += '<div class="toc-group toc-group--other"><span class="toc-group__label">Khác</span>' +
+        '<span class="toc-group__title">' + A.esc(grouped.other.title) + "</span></div>" +
+        grouped.other.lessons.map(function (l) { return tocItem(l, done); }).join("");
+    }
+    host.innerHTML = html;
 
     A.$$("[data-lesson]", host).forEach(function (link) {
       link.addEventListener("click", function (event) {
@@ -82,6 +105,22 @@
     var lesson = lessons[index];
     var done = completedIds();
     var isDone = done.indexOf(lesson.id) >= 0;
+
+    var grouped = A.groupLessons(lessons);
+    var group = null;
+    grouped.groups.forEach(function (g) {
+      if (g.lessons.concat(g.related).some(function (l) { return l.id === lesson.id; })) group = g;
+    });
+    var groupText = group ? group.label + ": " + group.title : "Ngoài giáo trình";
+    var pages = A.sourcePages(lesson.source);
+    var chip = A.$("#lesson-source");
+    if (chip) {
+      var chipText;
+      if (lesson.lessonNumber) chipText = "Bài " + lesson.lessonNumber + "/" + grouped.total + " · " + groupText;
+      else if (lesson.relation === "related") chipText = "Liên quan · " + groupText;
+      else chipText = "Khác · " + groupText;
+      chip.textContent = chipText + (pages ? " · " + pages : "");
+    }
 
     A.$("#lesson-title").textContent = lesson.title;
     A.$("#lesson-summary").textContent = lesson.summary;

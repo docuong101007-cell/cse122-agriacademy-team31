@@ -51,6 +51,9 @@
     return out;
   }
 
+  var CURRICULUM_REV = 2;
+  var CURRICULUM_FIELDS = ["order", "sourceId", "relation"];
+
   function mergeSeed(stored, seed) {
     var merged = normalize(stored);
     COLLECTIONS.forEach(function (name) {
@@ -64,6 +67,19 @@
       if (!existing.length) merged[name] = clone(seedRows);
     });
     merged.meta = Object.assign({}, seed.meta || {}, stored.meta || {});
+
+    // Bản lưu cũ chưa có nhóm giáo trình: đồng bộ thứ tự và phân loại bài giảng một lần.
+    if (merged.meta.curriculumRev !== CURRICULUM_REV && Array.isArray(seed.lessons)) {
+      merged.lessons.forEach(function (lesson) {
+        var fresh = seed.lessons.find(function (row) { return String(row.id) === String(lesson.id); });
+        if (!fresh) return;
+        CURRICULUM_FIELDS.forEach(function (field) {
+          if (fresh[field] === undefined) delete lesson[field];
+          else lesson[field] = fresh[field];
+        });
+      });
+      merged.meta.curriculumRev = CURRICULUM_REV;
+    }
     return merged;
   }
 

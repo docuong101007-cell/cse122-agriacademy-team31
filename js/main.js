@@ -538,6 +538,75 @@
     });
   }
 
+  /* ---------- Giáo trình & thứ tự bài giảng ---------- */
+
+  var LESSON_GROUPS = [
+    { id: "lua", title: "Kỹ thuật canh tác lúa" },
+    { id: "ca-chua", title: "Kỹ thuật trồng và chăm sóc cây cà chua – TS. Trần Thị Huyền" },
+    { id: "ngo", title: "Tài liệu đào tạo nghề kỹ thuật trồng ngô – Sở NN&PTNT Quảng Trị" },
+    { id: "ca-phe", title: "Kỹ thuật tái canh cây cà phê" },
+    { id: "huu-co", title: "Giáo trình Nông nghiệp hữu cơ" }
+  ];
+
+  function byLessonOrder(a, b) {
+    return (a.order || 0) - (b.order || 0) || String(a.title).localeCompare(String(b.title), "vi");
+  }
+
+  function lessonRelation(lesson) {
+    return lesson.relation === "textbook" || lesson.relation === "related" ? lesson.relation : "outside";
+  }
+
+  function groupLessons(rows) {
+    var groups = LESSON_GROUPS.map(function (g, i) {
+      return { id: g.id, label: "Giáo trình " + (i + 1), title: g.title, lessons: [], related: [] };
+    });
+    var other = { id: "khac", label: "Khác", title: "Bài giảng ngoài giáo trình", lessons: [], related: [] };
+    var byId = {};
+    groups.forEach(function (g) { byId[g.id] = g; });
+
+    (rows || []).forEach(function (row) {
+      var lesson = Object.assign({}, row);
+      var relation = lessonRelation(lesson);
+      var group = byId[lesson.sourceId];
+      if (relation === "textbook" && group) {
+        lesson.relation = "textbook";
+        group.lessons.push(lesson);
+      } else if (relation === "related" && group) {
+        lesson.relation = "related";
+        group.related.push(lesson);
+      } else {
+        lesson.relation = "outside";
+        other.lessons.push(lesson);
+      }
+    });
+
+    var number = 0;
+    groups.forEach(function (g) {
+      g.lessons.sort(byLessonOrder).forEach(function (lesson) { lesson.lessonNumber = ++number; });
+      g.related.sort(byLessonOrder);
+    });
+    other.lessons.sort(byLessonOrder);
+
+    return {
+      groups: groups.filter(function (g) { return g.lessons.length || g.related.length; }),
+      other: other,
+      total: number
+    };
+  }
+
+  function orderedLessons(rows) {
+    var grouped = groupLessons(rows);
+    var out = [];
+    grouped.groups.forEach(function (g) { out = out.concat(g.lessons, g.related); });
+    return out.concat(grouped.other.lessons);
+  }
+
+  function sourcePages(source) {
+    var text = String(source || "");
+    var at = text.lastIndexOf(", ");
+    return at >= 0 ? text.slice(at + 2) : "";
+  }
+
   /* ---------- Xuất ---------- */
 
   window.Agri = {
@@ -566,7 +635,11 @@
     clearErrors: clearErrors,
     formValues: formValues,
     bindTabs: bindTabs,
-    toDate: toDate
+    toDate: toDate,
+    LESSON_GROUPS: LESSON_GROUPS,
+    groupLessons: groupLessons,
+    orderedLessons: orderedLessons,
+    sourcePages: sourcePages
   };
 
   document.addEventListener("DOMContentLoaded", function () {
