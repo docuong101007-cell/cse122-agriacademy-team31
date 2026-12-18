@@ -3,7 +3,7 @@ Thiết kế giao diện
 
 Trạng thái: Nhóm chưa có bản Figma/Canva công khai.
 Minh chứng thay thế theo yêu cầu mốc 1 — bảng kiểm kê màn hình:
-https://github.com/vietbachtran159/cse122-agriacademy-team31/blob/main/docs/screen-list.md
+https://github.com/docuong101007-cell/cse122-agriacademy-team31/blob/main/docs/screen-list.md
 
 Ghi chú:
 - Cập nhật link Figma/Canva (đã mở quyền xem) vào tệp này trước khi nộp nếu nhóm hoàn thiện bản thiết kế.

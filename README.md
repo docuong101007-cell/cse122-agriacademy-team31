@@ -1,7 +1,7 @@
 # AgriAcademy — Hệ thống hỗ trợ giảng dạy và học tập môn Nông nghiệp
 
 > Đồ án môn học CSE122 — Nhóm BTL-31
-> Kho mã nguồn: https://github.com/vietbachtran159/cse122-agriacademy-team31 (nhánh `main` ổn định, `dev` tích hợp)
+> Kho mã nguồn: https://github.com/docuong101007-cell/cse122-agriacademy-team31 (nhánh `main` ổn định, `dev` tích hợp)
 > Minh chứng màn hình: [docs/screen-list.md](docs/screen-list.md)
 > Frontend: HTML5 + CSS3 + JavaScript thuần · Backend: Node.js + SQLite (máy chủ xác thực trung tâm)
 
@@ -125,7 +125,7 @@ Tài khoản `sv4@agri.vn` đang bị khóa để minh hoạ trạng thái “Đ
 Thiết kế đồ án không gửi email thật. Ở chế độ phát triển (`NODE_ENV=development`), trang **Quên mật khẩu** hiển thị liên kết đặt lại kèm token (hết hạn 30 phút, dùng một lần) và máy chủ ghi liên kết ra console. Khi triển khai thật, thay phần này bằng dịch vụ gửi email.
 
 ### Bản tĩnh trên GitHub Pages
-Kho mã nguồn có sẵn quy trình triển khai tĩnh tại `.github/workflows/pages.yml`. Mỗi lần đẩy lên nhánh `main`, GitHub Actions đóng gói `index.html`, `pages/`, `css/`, `js/` và phát hành tại **https://vietbachtran159.github.io/cse122-agriacademy-team31/**.
+Kho mã nguồn có sẵn quy trình triển khai tĩnh tại `.github/workflows/pages.yml`. Mỗi lần đẩy lên nhánh `main`, GitHub Actions đóng gói `index.html`, `pages/`, `css/`, `js/` và phát hành tại **https://docuong101007-cell.github.io/cse122-agriacademy-team31/**.
 
 Bản tĩnh không chạy Node.js/SQLite. Khi mở từ tên miền `*.github.io` (hoặc thêm `?static=1`), ứng dụng tự bật chế độ demo:
 
